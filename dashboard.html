@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGO Delivery Dashboard</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap">
+    <style>
+        :root {
+            --bg: #021744;
+            --card: #071b4f;
+            --accent: #00c3ff;
+            --accent-soft: rgba(0,195,255,0.15);
+            --text: #ffffff;
+            --muted: #9aa5d1;
+            --danger: #ff4d6a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Prompt", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #06286e 0, var(--bg) 55%, #000820 100%);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            padding: 14px;
+        }
+
+        header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #010b24;
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: 0.06em;
+        }
+
+        .brand-text span {
+            font-size: 10px;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.6));
+            border-radius: 16px;
+            padding: 12px 12px 14px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.45);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.08);
+            top: -140px;
+            right: -120px;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,195,255,0.18);
+            top: -170px;
+            right: -160px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .card-sub { font-size: 11px; color: var(--muted); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 6px 0 0;
+        }
+
+        .stat-label { font-size: 12px; color: var(--muted); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px 6px; font-size: 13px; text-align: left; }
+        th { color: var(--muted); font-weight: 600; }
+        tr + tr td { border-top: 1px solid rgba(255,255,255,0.05); }
+
+        .table-wrapper { overflow-x: auto; }
+
+        input, select, button {
+            font-family: inherit;
+            color: var(--text);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        button { cursor: pointer; }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #011127;
+            border-color: var(--accent);
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,195,255,0.25);
+        }
+
+        .notice { color: var(--muted); font-size: 12px; }
+        .error { color: var(--danger); font-size: 13px; }
+
+        .loading { font-size: 13px; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-left">
+            <div class="logo-circle">
+                <img src="bgo-logo.png" alt="BGO logo">
+            </div>
+            <div class="brand-text">
+                <h1>BGO Delivery Dashboard</h1>
+                <span>Be Ready To Go</span>
+            </div>
+        </div>
+        <div class="controls">
+            <label>
+                วันที่:
+                <input type="date" id="date-input">
+            </label>
+            <label>
+                API URL:
+                <input type="url" id="api-input" size="36" placeholder="https://api-delivery...">
+            </label>
+            <button class="btn-accent" id="load-btn">โหลดข้อมูล</button>
+        </div>
+    </header>
+
+    <section class="grid" id="stats-grid">
+        <div class="card">
+            <div class="card-header"><div class="card-title">ยอดรวมลูกค้าชำระ</div></div>
+            <div class="stat-value" id="total-paid">-</div>
+            <div class="stat-label">รวมทั้งอาหาร + ค่าส่ง</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title">ยอดอาหาร</div></div>
+            <div class="stat-value" id="total-food">-</div>
+            <div class="stat-label">ไม่รวมค่าส่ง</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title">ค่าส่ง</div></div>
+            <div class="stat-value" id="total-delivery">-</div>
+            <div class="stat-label">รวมหัวคิวตามสูตร worker</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title">จำนวนเมนู</div></div>
+            <div class="stat-value" id="total-items">-</div>
+            <div class="stat-label">ชิ้น / แพ็ก</div>
+        </div>
+    </section>
+
+    <div class="card" style="margin-top:12px;">
+        <div class="card-header">
+            <div>
+                <div class="card-title">ตารางออเดอร์</div>
+                <div class="card-sub">ข้อมูลจาก /dashboard API</div>
+            </div>
+            <div class="loading" id="status-text"></div>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>เวลา</th>
+                        <th>เลขออเดอร์</th>
+                        <th>ไรเดอร์</th>
+                        <th>อาหาร</th>
+                        <th>ค่าส่ง</th>
+                        <th>รายได้ระบบ</th>
+                    </tr>
+                </thead>
+                <tbody id="jobs-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid" style="margin-top:10px;">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">สรุปร้านอาหาร</div>
+                    <div class="card-sub">ยอดตามร้าน</div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ร้าน</th>
+                            <th>จำนวน</th>
+                            <th>อาหารรวม</th>
+                            <th>ค่าส่ง</th>
+                            <th>ยอดลูกค้าจ่าย</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stores-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">สรุปไรเดอร์</div>
+                    <div class="card-sub">เฉพาะงานที่มี rider_id</div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ไรเดอร์</th>
+                            <th>จำนวนงาน</th>
+                            <th>ค่าส่งรวม</th>
+                        </tr>
+                    </thead>
+                    <tbody id="riders-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="notice" style="margin-top:10px;">ถ้าไม่เห็นข้อมูล ตรวจสอบ API URL ให้ชี้ไปที่ worker api-delivery และดู log ว่าผูก DB ถูกหรือไม่</div>
+
+    <script>
+        const dateInput = document.getElementById('date-input');
+        const apiInput = document.getElementById('api-input');
+        const loadBtn = document.getElementById('load-btn');
+        const statusText = document.getElementById('status-text');
+
+        const totalPaidEl = document.getElementById('total-paid');
+        const totalFoodEl = document.getElementById('total-food');
+        const totalDeliveryEl = document.getElementById('total-delivery');
+        const totalItemsEl = document.getElementById('total-items');
+
+        const jobsBody = document.getElementById('jobs-body');
+        const storesBody = document.getElementById('stores-body');
+        const ridersBody = document.getElementById('riders-body');
+
+        function formatMoney(num) {
+            if (num === null || num === undefined || isNaN(num)) return '-';
+            return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 0 });
+        }
+
+        function formatTime(unix) {
+            if (!unix) return '-';
+            const d = new Date(unix * 1000);
+            return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function setStatus(msg, isError = false) {
+            statusText.textContent = msg;
+            statusText.className = isError ? 'error' : 'loading';
+        }
+
+        async function loadDashboard() {
+            const date = dateInput.value;
+            const apiBase = (apiInput.value || '').trim() || 'https://api-delivery.bgo951100.workers.dev';
+            if (!date) {
+                setStatus('กรุณาเลือกวันที่', true);
+                return;
+            }
+
+            setStatus('กำลังโหลด...');
+            const url = `${apiBase.replace(/\/$/, '')}/dashboard?date=${encodeURIComponent(date)}`;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+                renderDashboard(data);
+                setStatus('โหลดสำเร็จ');
+            } catch (err) {
+                console.error(err);
+                setStatus(`โหลดข้อมูลไม่ได้: ${err.message}`, true);
+            }
+        }
+
+        function renderDashboard(data) {
+            const t = data.totals || {};
+            totalPaidEl.textContent = formatMoney(t.customer_paid_total) + ' ฿';
+            totalFoodEl.textContent = formatMoney(t.food_subtotal) + ' ฿';
+            totalDeliveryEl.textContent = formatMoney(t.delivery_fee) + ' ฿';
+            totalItemsEl.textContent = formatMoney(t.items_count);
+
+            jobsBody.innerHTML = '';
+            (data.jobs || []).forEach(job => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${formatTime(job.created_at)}</td>
+                    <td>${job.order_id || '-'}</td>
+                    <td>${job.rider_name || '-'}</td>
+                    <td>${formatMoney(job.customer_paid_total - job.delivery_fee)} ฿</td>
+                    <td>${formatMoney(job.delivery_fee)} ฿</td>
+                    <td>${formatMoney(job.platform_fee)} ฿</td>
+                `;
+                jobsBody.appendChild(tr);
+            });
+
+            storesBody.innerHTML = '';
+            (data.stores || []).forEach(store => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${store.store_name || store.store_id}</td>
+                    <td>${formatMoney(store.items_count)}</td>
+                    <td>${formatMoney(store.food_subtotal)} ฿</td>
+                    <td>${formatMoney(store.delivery_fee)} ฿</td>
+                    <td>${formatMoney(store.customer_paid_total)} ฿</td>
+                `;
+                storesBody.appendChild(tr);
+            });
+
+            ridersBody.innerHTML = '';
+            (data.riders || []).forEach(rider => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${rider.rider_name || rider.rider_id}</td>
+                    <td>${formatMoney(rider.orders_count)}</td>
+                    <td>${formatMoney(rider.total_delivery_fee)} ฿</td>
+                `;
+                ridersBody.appendChild(tr);
+            });
+        }
+
+        function initDefaults() {
+            const today = new Date();
+            dateInput.value = today.toISOString().slice(0,10);
+
+            const params = new URLSearchParams(window.location.search);
+            const api = params.get('api');
+            const date = params.get('date');
+            if (api) apiInput.value = api;
+            if (date) dateInput.value = date;
+        }
+
+        loadBtn.addEventListener('click', loadDashboard);
+        dateInput.addEventListener('change', loadDashboard);
+
+        initDefaults();
+        loadDashboard();
+    </script>
+</body>
+</html>
