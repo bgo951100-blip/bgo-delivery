@@ -96,6 +96,73 @@
             padding: 8px 10px 18px;
         }
 
+        .hero {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 16px;
+            padding: 14px 16px 6px;
+        }
+
+        .hero-left h2 {
+            font-size: 28px;
+            margin: 10px 0 8px;
+            letter-spacing: 0.02em;
+        }
+
+        .hero-left p {
+            color: var(--muted);
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+
+        .cta-row { display: flex; gap: 10px; margin-bottom: 14px; }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #00ffb3, #00c3ff);
+            color: #020617;
+            border: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--accent-soft);
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .stat {
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.35);
+        }
+
+        .stat-value { font-size: 20px; font-weight: 700; }
+        .stat-label { color: var(--muted); font-size: 12px; }
+
+        .hero-right { display: flex; align-items: center; }
+
+        .hero-card {
+            width: 100%;
+            border-radius: 16px;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.55));
+            border: 1px solid rgba(0,195,255,0.25);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+        }
+
+        .hero-card h3 { margin: 6px 0 10px; }
+        .hero-card ul { margin: 0 0 10px 18px; color: var(--muted); }
+        .hero-card li { margin-bottom: 6px; }
+        .badge { font-size: 11px; color: var(--accent); letter-spacing: 0.12em; }
+        .mini-note { font-size: 11px; color: var(--muted); }
+
         .grid {
             display: grid;
             grid-template-columns: 1.1fr 1.5fr 1fr;
@@ -110,11 +177,13 @@
             .header-right {
                 text-align: left;
             }
+            .hero { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 768px) {
             .grid { grid-template-columns: 1fr; }
             main { padding: 8px 8px 18px; }
+            .hero { padding: 12px; }
         }
 
         .card {
@@ -489,6 +558,48 @@
             <span>เวอร์ชันตัวอย่างสำหรับเชื่อมต่อ LINE OA</span>
         </div>
     </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-left">
+            <div class="pill">READY • RELIABLE • REAL-TIME</div>
+            <h2>บีจิโอ เดลิเวอรี่ ส่งไวทุกระยะทาง</h2>
+            <p>
+                สั่งอาหาร พัสดุ หรือเรียกไรเดอร์ได้ในที่เดียว รองรับการเชื่อมต่อ LINE OA
+                ใช้งานง่าย ติดตามสถานะแบบเรียลไทม์ และมีผู้ส่งมืออาชีพพร้อมให้บริการตลอดวัน
+            </p>
+            <div class="cta-row">
+                <button class="btn btn-accent">เริ่มสั่งผ่าน BGO</button>
+                <button class="btn btn-ghost">ติดต่อทีมงาน</button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-value">+200</div>
+                    <div class="stat-label">ร้านพาร์ทเนอร์</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">พร้อมให้บริการ</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">4.9⭐</div>
+                    <div class="stat-label">เรตติ้งลูกค้า</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="hero-card">
+                <p class="badge">LINE OA INTEGRATION</p>
+                <h3>สั่งผ่านแชทสะดวกทันที</h3>
+                <ul>
+                    <li>ส่งตำแหน่งและรายการอาหารได้ภายในไม่กี่คลิก</li>
+                    <li>แจ้งค่าจัดส่งอัตโนมัติตามระยะทาง</li>
+                    <li>ชำระเงินได้หลายช่องทาง</li>
+                </ul>
+                <div class="mini-note">ตั้งค่าด้วย QR เดียว เสร็จใน 5 นาที</div>
+            </div>
+        </div>
+    </section>
 
     <!-- MAIN -->
     <main>
